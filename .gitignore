@@ -102,6 +102,5 @@ Thumbs.db
 *.swo
 *~
 
-keycloak-26.8.0/
-/WEB_453502_OGIENKO.Blazor.SSR/WEB_453502_OGIENKO.Blazor.SSR.csproj
-/WEB_453502_OGIENKO.BlazorWasm/WEB_453502_OGIENKO.BlazorWasm.csproj
+/WEB_453502_OGIENKO.Blazor.SSR/
+/WEB_453502_OGIENKO.BlazorWasm/

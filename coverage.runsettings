@@ -1,0 +1,75 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="Code Coverage">
+        <Configuration>
+          <CodeCoverage>
+            
+            <!-- Исключаем по атрибутам -->
+            <Attributes>
+              <Exclude>
+                <Attribute>^System\.Diagnostics\.CodeAnalysis\.ExcludeFromCodeCoverageAttribute$</Attribute>
+                <Attribute>^System\.Runtime\.CompilerServices\.CompilerGeneratedAttribute$</Attribute>
+              </Exclude>
+            </Attributes>
+
+            <!-- Исключаем модули (DLL) -->
+            <ModulePaths>
+              <Include>
+                <ModulePath>.*WEB_453502_OGIENKO\.API\.dll$</ModulePath>
+                <ModulePath>.*WEB_453502_OGIENKO\.Domain\.dll$</ModulePath>
+                <ModulePath>.*WEB_453502_OGIENKO\.UI\.dll$</ModulePath>
+              </Include>
+              <Exclude>
+                <ModulePath>.*WEB_453502_OGIENKO\.Tests\.dll$</ModulePath>
+                <ModulePath>.*FluentValidation.*</ModulePath>
+                <ModulePath>.*FluentAssertions.*</ModulePath>
+                <ModulePath>.*xunit.*</ModulePath>
+                <ModulePath>.*Moq\.dll$</ModulePath>
+                <ModulePath>.*Castle\.Core.*</ModulePath>
+                <ModulePath>.*MediatR.*</ModulePath>
+                <ModulePath>.*Microsoft\..*</ModulePath>
+                <ModulePath>.*System\..*</ModulePath>
+                <ModulePath>.*testhost\.dll$</ModulePath>
+                <ModulePath>.*SQLitePCLRaw.*</ModulePath>
+              </Exclude>
+            </ModulePaths>
+
+            <!-- Исключаем по Пространствам Имен / Функциям -->
+            <Functions>
+              <Exclude>
+                <!-- Исключает все классы из пространства имен AspNetCoreGeneratedDocument -->
+                <Function>^AspNetCoreGeneratedDocument\..*</Function>
+                
+                <!-- Дополнительно: автосгенерированные EF Core файлы и системные методы -->
+                <Function>^WEB_453502_OGIENKO\.API\.Migrations\..*</Function>
+                <Function>.*AppDbContextModelSnapshot.*</Function>
+                <Function>^.*get_.*$</Function>
+              </Exclude>
+            </Functions>
+
+            <!-- Исключаем по путям к файлам источника -->
+            <Sources>
+              <Exclude>
+                <Source>.*\\Migrations\\.*</Source>
+                <Source>.*\\obj\\.*</Source>
+                <Source>.*\\Program\.cs$</Source>
+                <Source>.*\.Designer\.cs$</Source>
+                <Source>.*\.g\.cs$</Source>
+                <Source>.*\.g\.i\.cs$</Source>
+                <Source>.*\.cshtml$</Source>
+                <Source>.*\.cshtml\.cs$</Source>
+              </Exclude>
+            </Sources>
+
+            <UseVerifiableInstrumentation>true</UseVerifiableInstrumentation>
+            <AllowLowIntegrityProcesses>true</AllowLowIntegrityProcesses>
+            <CollectFromChildProcesses>true</CollectFromChildProcesses>
+            <CollectAspDotNet>false</CollectAspDotNet>
+          </CodeCoverage>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

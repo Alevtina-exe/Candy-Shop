@@ -1,0 +1,48 @@
+﻿@using WEB_453502_OGIENKO.Domain.Entities
+@using WEB_453502_OGIENKO.Domain.Models
+@model ListModel<GummiCandy>
+
+@{
+    ViewData["Title"] = "Каталог мармелада";
+
+    var categories = ViewData["Categories"] as IEnumerable<GummiCategory>;
+    var currentCategoryName = ViewData["CurrentCategory"] as string ?? "Все";
+}
+
+<div class="row mb-4 align-items-center">
+    <div class="col-md-6">
+        <h2>Каталог мармелада</h2>
+    </div>
+    <div class="col-md-6 text-md-end">
+        <div class="dropdown">
+            <button class="btn btn-secondary dropdown-toggle" type="button"
+                    id="dropdownCategory" data-bs-toggle="dropdown" aria-expanded="false">
+                @currentCategoryName
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownCategory">
+                <li>
+                    <a class="dropdown-item" asp-controller="GummiCandy" asp-action="Index" asp-route-category="@null">
+                        Все
+                    </a>
+                </li>
+                <li><hr class="dropdown-divider"></li>
+                @if (categories != null)
+                {
+                    foreach (var item in categories)
+                    {
+                        <li>
+                            <a class="dropdown-item"
+                               asp-controller="GummiCandy"
+                               asp-action="Index"
+                               asp-route-category="@item.NormalizedName">
+                                @item.Name
+                            </a>
+                        </li>
+                    }
+                }
+            </ul>
+        </div>
+    </div>
+</div>
+
+@await Html.PartialAsync("_CandyListPartial", Model)

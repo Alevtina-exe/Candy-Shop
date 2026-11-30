@@ -1,0 +1,45 @@
+﻿@using System.Security.Claims
+
+@if (User.Identity?.IsAuthenticated == true)
+{
+    var name = User.Claims
+        .FirstOrDefault(c => c.Type.Equals("preferred_username", StringComparison.OrdinalIgnoreCase))?.Value
+        ?? User.Identity.Name;
+
+    var avatar = User.Claims
+        .FirstOrDefault(c => c.Type.Equals("avatar", StringComparison.OrdinalIgnoreCase))?.Value
+        ?? Url.Content("~/images/default-profile-picture.png");
+
+    @await Component.InvokeAsync("Cart")
+
+    <div class="dropdown ms-4 nav-color">
+        <button class="btn btn-secondary dropdown-toggle"
+                type="button" id="dropdownMenuButton"
+                data-bs-toggle="dropdown"
+                aria-expanded="false">
+            @name
+            <img src="@avatar" width="30" alt="User" class="rounded nav-color" />
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="dropdownMenuButton">
+            <li>
+                <span class="dropdown-item-text">
+                    <img src="@avatar" width="30" alt="User" class="rounded nav-color" />
+                    @name
+                </span>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li>
+                <form id="logoutForm" method="post" asp-controller="Account" asp-action="Logout" class="form-inline">
+                    <button type="submit" class="dropdown-item text-light">Logout</button>
+                </form>
+            </li>
+        </ul>
+    </div>
+}
+else
+{
+    <div class="navbar-nav ms-auto">
+        <a class="nav-item nav-link" asp-controller="Account" asp-action="Login">Войти</a>
+        <a class="nav-item nav-link" asp-controller="Account" asp-action="Register">Зарегистрироваться</a>
+    </div>
+}

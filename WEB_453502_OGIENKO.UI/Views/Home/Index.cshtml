@@ -1,0 +1,66 @@
+﻿@{
+    ViewBag.Title = "Главная - Лабораторная работа 1";  
+}
+
+<h2>@ViewData["LabTitle"]</h2>
+
+<h3 class="mt-4">Список</h3>
+<ol type="A">
+    @for(int i = 1; i <= 4; i++)
+    {
+        <li>элемент @i списка</li>
+    }
+</ol>
+
+<h3 class="mt-4">Форма</h3>
+<form method="post" action="/Home/Index" class="mt-3">
+    <div class="row mb-3">
+        <select class="form-select" asp-items="ViewBag.SelectList" id="selectedId" name="selectedId"></select>
+    </div>
+    <div class="row mb-3">
+        <div class="col-sm-10 offset-sm-2">
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="chk1" name="chk1" checked>
+                <label class="form-check-label" for="chk1">Чек-бокс 1</label>
+            </div>
+            <div class="form-check">
+                <input class="form-check-input" type="checkbox" id="chk2" name="chk2">
+                <label class="form-check-label" for="chk2">Чек-бокс 2</label>
+            </div>
+            <div class="mt-2">
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="radioGroup" id="radio1" value="1" checked>
+                    <label class="form-check-label" for="radio1">Радио-1</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="radioGroup" id="radio2" value="2">
+                    <label class="form-check-label" for="radio2">Радио-2</label>
+                </div>
+                <div class="form-check form-check-inline">
+                    <input class="form-check-input" type="radio" name="radioGroup" id="radio3" value="3">
+                    <label class="form-check-label" for="radio3">Радио-3</label>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label for="login" class="col-sm-2 col-form-label">Логин:</label>
+        <div class="col-sm-10">
+            <input type="email" class="form-control" id="login" name="login" placeholder="Введите email">
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <label for="pass" class="col-sm-2 col-form-label">Пароль:</label>
+        <div class="col-sm-10">
+            <input type="password" class="form-control" id="pass" name="pass" placeholder="Введите пароль">
+        </div>
+    </div>
+
+    <div class="row mb-3">
+        <div class="col-sm-10 offset-sm-2">
+            <button type="submit" class="btn btn-info text-white">Отправить</button>
+        </div>
+    </div>
+</form>

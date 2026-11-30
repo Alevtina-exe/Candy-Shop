@@ -1,0 +1,51 @@
+@page "{id:int}"
+@model WEB_453502_OGIENKO.UI.Areas.Admin.Pages.GummiCandyPages.EditModel
+
+@{
+    ViewData["Title"] = "Edit";
+}
+
+<h1>Изменение</h1>
+<hr />
+<div class="row">
+    <div class="col-md-6">
+        <form method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="text-danger"></div>
+
+            <input type="hidden" asp-for="GummiCandy.Id" />
+            <input type="hidden" asp-for="GummiCandy.Image" />
+
+            <div class="mb-3">
+                <label asp-for="GummiCandy.Name" class="form-label"></label>
+                <input asp-for="GummiCandy.Name" class="form-control" />
+                <span asp-validation-for="GummiCandy.Name" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="GummiCandy.Description" class="form-label"></label>
+                <input asp-for="GummiCandy.Description" class="form-control" />
+                <span asp-validation-for="GummiCandy.Description" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="GummiCandy.Price" class="form-label"></label>
+                <input asp-for="GummiCandy.Price" class="form-control" />
+                <span asp-validation-for="GummiCandy.Price" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="GummiCandy.CategoryId" class="form-label">Категория</label>
+                <select asp-for="GummiCandy.CategoryId" class="form-select" asp-items="ViewBag.CategoryId"></select>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="Image" class="form-label">Заменить изображение</label>
+                <input asp-for="Image" type="file" class="form-control" accept="image/*" />
+                <span asp-validation-for="Image" class="text-danger"></span>
+            </div>
+
+            <button type="submit" class="btn btn-primary">Сохранить</button>
+            <a asp-page="Index" class="btn btn-secondary">Назад</a>
+        </form>
+    </div>
+</div>

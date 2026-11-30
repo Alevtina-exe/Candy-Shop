@@ -1,0 +1,29 @@
+﻿@{
+    var currentController = ViewContext.RouteData.Values["controller"]?.ToString()?.ToLower() ?? string.Empty;
+    var currentArea = ViewContext.RouteData.Values["area"]?.ToString()?.ToLower() ?? string.Empty;
+}
+
+<a class="navbar-brand" href="#">
+    <span class="badge bg-secondary">45350084</span>
+</a>
+
+<div class="navbar-nav">
+    <a class="nav-item nav-link @(currentController == "home" && string.IsNullOrEmpty(currentArea) ? "active" : "")"
+       asp-action="Index"
+       asp-controller="Home">
+        Лб 1
+    </a>
+    <a class="nav-item nav-link @(currentController == "gummicandy" ? "active" : "")"
+       asp-action="Index"
+       asp-controller="GummiCandy">
+        Каталог
+    </a>
+    @if (User.IsInRole("POWER-USER"))
+    {
+        <a class="nav-item nav-link @(currentArea == "admin" ? "active" : "")"
+           asp-area="Admin"
+           asp-page="/GummiCandyPages/Index">
+            Администрирование
+        </a>
+    }
+</div>

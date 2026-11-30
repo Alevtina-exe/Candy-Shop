@@ -1,0 +1,253 @@
+﻿
+=== E:\MADP\WEB_453502_OGIENKO\WEB_453502_OGIENKO.API\Features\AddNewGummiCandy.cs ===
+
+using FluentValidation;
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using WEB_453502_OGIENKO.API.Abstractions;
+using WEB_453502_OGIENKO.API.Use_Cases;
+using WEB_453502_OGIENKO.Domain.Entities;
+using WEB_453502_OGIENKO.Domain.Models;
+
+namespace WEB_453502_OGIENKO.API.Features;
+
+public static class AddNewGummiCandy
+{
+    public sealed record RequestDTO(string Name, string Description, double Price, int CategoryId);
+
+    public class RequestValidator : AbstractValidator<RequestDTO>
+    {
+        public RequestValidator()
+        {
+            RuleFor(r => r.Name).NotEmpty().MaximumLength(100);
+            RuleFor(r => r.Description).NotEmpty();
+            RuleFor(r => r.Price).GreaterThan(0);
+            RuleFor(r => r.CategoryId).GreaterThan(0);
+        }
+    }
+
+    public sealed class Endpoint : IEndpoint
+    {
+        public void MapEndpoint(IEndpointRouteBuilder app)
+        {
+            app.MapPost("api/gummicandy", Handler)
+               .DisableAntiforgery()
+               .WithName("CreateGummiCandy")
+               .WithTags("GummiCandy")
+               .RequireAuthorization("admin");
+        }
+    }
+
+    public static async Task<IResult> Handler(
+        [FromForm] RequestDTO request,
+        IFormFile? file,
+        [FromServices] IMediator mediator,
+        [FromServices] IValidator<RequestDTO> validator)
+    {
+        var validationResult = await validator.ValidateAsync(request);
+        if (!validationResult.IsValid)
+        {
+            return TypedResults.BadRequest(ResponseData<GummiCandy>.Error("Ошибка валидации"));
+        }
+
+        string? imagePath = null;
+        if (file != null && file.Length > 0)
+        {
+            imagePath = await mediator.Send(new SaveImage(file));
+        }
+
+        var result = await mediator.Send(new AddProduct(
+            request.Name, request.Description, request.Price, request.CategoryId, imagePath));
+
+        if (!result.Successfull)
+            return TypedResults.BadRequest(result);
+
+        return TypedResults.Created($"/api/gummicandy/{result.Data!.Id}", result);
+    }
+}
+
+=== E:\MADP\WEB_453502_OGIENKO\WEB_453502_OGIENKO.API\Features\DeleteGummiCandy.cs ===
+
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using WEB_453502_OGIENKO.API.Abstractions;
+using WEB_453502_OGIENKO.API.Data;
+using WEB_453502_OGIENKO.Domain.Models;
+
+namespace WEB_453502_OGIENKO.API.Features;
+
+public static class DeleteGummiCandy
+{
+    public sealed class Endpoint : IEndpoint
+    {
+        public void MapEndpoint(IEndpointRouteBuilder app)
+        {
+            app.MapDelete("api/gummicandy/{id:int}", Handler)
+               .WithName("DeleteGummiCandy")
+               .WithTags("GummiCandy")
+               .RequireAuthorization("admin");
+        }
+    }
+
+    public static async Task<IResult> Handler(
+        int id,
+        [FromServices] AppDbContext db,
+        [FromServices] IWebHostEnvironment env)
+    {
+        var candy = await db.Candies.FirstOrDefaultAsync(c => c.Id == id);
+        if (candy == null)
+        {
+            return TypedResults.NotFound(ResponseData<bool>.Error("Объект не найден"));
+        }
+
+        if (!string.IsNullOrEmpty(candy.Image) && !candy.Image.Contains("noimage.jpg"))
+        {
+            var fileName = Path.GetFileName(candy.Image);
+            var filePath = Path.Combine(env.WebRootPath, "Images", fileName);
+
+            if (System.IO.File.Exists(filePath))
+            {
+                System.IO.File.Delete(filePath);
+            }
+        }
+
+        db.Candies.Remove(candy);
+        await db.SaveChangesAsync();
+
+        return TypedResults.Ok(ResponseData<bool>.Success(true));
+    }
+}
+
+=== E:\MADP\WEB_453502_OGIENKO\WEB_453502_OGIENKO.API\Features\GetAllGummiCandies.cs ===
+
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Hybrid;
+using WEB_453502_OGIENKO.API.Abstractions;
+using WEB_453502_OGIENKO.API.Use_Cases;
+
+namespace WEB_453502_OGIENKO.API.Features
+{
+    public static class GetAllGummiCandies
+    {
+        public sealed class Endpoint : IEndpoint
+        {
+            public void MapEndpoint(IEndpointRouteBuilder app)
+            {
+                app.MapGet("api/gummicandy/{category:regex(^[a-zA-Z\\-]+$)?}", Handler)
+                   .WithName("GetGummiCandies")
+                   .WithTags("GummiCandy")
+                   .AllowAnonymous();
+            }
+        }
+
+        public static async Task<IResult> Handler(
+            string? category,
+            [FromServices] IMediator mediator,
+            [FromServices] HybridCache cache,
+            int pageNo = 1,
+            int pageSize = 3)
+        {
+            var cacheKey = $"gummicandy_{category}_{pageNo}_{pageSize}";
+
+            var data = await cache.GetOrCreateAsync(
+                cacheKey,
+                async token => await mediator.Send(new GetListOfProducts(category, pageNo, pageSize), token),
+                options: new HybridCacheEntryOptions
+                {
+                    Expiration = TimeSpan.FromMinutes(1),
+                    LocalCacheExpiration = TimeSpan.FromSeconds(30)
+                }
+            );
+
+            return TypedResults.Ok(data);
+        }
+    }
+}
+
+=== E:\MADP\WEB_453502_OGIENKO\WEB_453502_OGIENKO.API\Features\GetGummiCandyById.cs ===
+
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using WEB_453502_OGIENKO.API.Abstractions;
+using WEB_453502_OGIENKO.API.Data;
+using WEB_453502_OGIENKO.Domain.Entities;
+using WEB_453502_OGIENKO.Domain.Models;
+
+namespace WEB_453502_OGIENKO.API.Features;
+
+public static class GetGummiCandyById
+{
+    public sealed class Endpoint : IEndpoint
+    {
+        public void MapEndpoint(IEndpointRouteBuilder app)
+        {
+            app.MapGet("api/gummicandy/{id:int}", Handler)
+               .WithName("GetGummiCandyById")
+               .WithTags("GummiCandy")
+               .AllowAnonymous();
+        }
+    }
+
+    public static async Task<IResult> Handler(int id, [FromServices] AppDbContext db)
+    {
+        var candy = await db.Candies
+            .AsNoTracking()
+            .FirstOrDefaultAsync(c => c.Id == id);
+
+        if (candy is null)
+        {
+            return TypedResults.NotFound(ResponseData<GummiCandy>.Error("Объект не найден"));
+        }
+
+        return TypedResults.Ok(ResponseData<GummiCandy>.Success(candy));
+    }
+}
+
+=== E:\MADP\WEB_453502_OGIENKO\WEB_453502_OGIENKO.API\Features\UpdateGummiCandy.cs ===
+
+using MediatR;
+using Microsoft.AspNetCore.Mvc;
+using WEB_453502_OGIENKO.API.Abstractions;
+using WEB_453502_OGIENKO.API.Use_Cases;
+
+namespace WEB_453502_OGIENKO.API.Features;
+
+public static class UpdateGummiCandy
+{
+    public sealed record RequestDTO(string Name, string Description, double Price, int CategoryId);
+
+    public sealed class Endpoint : IEndpoint
+    {
+        public void MapEndpoint(IEndpointRouteBuilder app)
+        {
+            app.MapPut("api/gummicandy/{id:int}", Handler)
+               .DisableAntiforgery()
+               .WithName("UpdateGummiCandy")
+               .WithTags("GummiCandy")
+               .RequireAuthorization("admin");
+        }
+    }
+
+    public static async Task<IResult> Handler(
+        int id,
+        [FromForm] RequestDTO request,
+        IFormFile? file,
+        [FromServices] IMediator mediator)
+    {
+        string? newImagePath = null;
+
+        if (file != null && file.Length > 0)
+        {
+            newImagePath = await mediator.Send(new SaveImage(file));
+        }
+
+        var result = await mediator.Send(new UpdateProduct(
+            id, request.Name, request.Description, request.Price, request.CategoryId, newImagePath));
+
+        if (!result.Successfull)
+            return TypedResults.NotFound(result);
+
+        return TypedResults.Ok(result);
+    }
+}

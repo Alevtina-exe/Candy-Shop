@@ -1,0 +1,16 @@
+<Solution>
+  <Folder Name="/Элементы решения/">
+    <File Path="docs/ISSUES.md" />
+    <File Path="docs/requirements.md" />
+    <File Path="order-lifecycle.uml" />
+    <File Path="README.md" />
+    <File Path="use-case.uml" />
+    <File Path="verification.md" />
+  </Folder>
+  <Project Path="WEB_453502_OGIENKO.API/WEB_453502_OGIENKO.API.csproj" Id="a154c161-f2bf-425d-a799-40dfd3bbebe8" />
+  <Project Path="WEB_453502_OGIENKO.Blazor.SSR/WEB_453502_OGIENKO.Blazor.SSR.csproj" Id="1efff256-3567-4011-be67-d775684d742e" />
+  <Project Path="WEB_453502_OGIENKO.Domain/WEB_453502_OGIENKO.Domain.csproj" Id="18421ce8-3a9e-43f1-9bd7-9f48ec1bb572" />
+  <Project Path="WEB_453502_OGIENKO.Tests/WEB_453502_OGIENKO.Tests.csproj" />
+  <Project Path="WEB_453502_OGIENKO.UI/WEB_453502_OGIENKO.UI.csproj" />
+  <Project Path="WEB_453502_OGIENKO.BlazorWasm/WEB_453502_OGIENKO.BlazorWasm.csproj" Id="8cdc446e-b0c4-4c91-9d00-e717b0546077" />
+</Solution>

@@ -1,0 +1,41 @@
+@model WEB_453502_OGIENKO.UI.Models.LoginViewModel
+@{
+    ViewData["Title"] = "Вход";
+}
+
+<section class="auth-page">
+    <div class="auth-card">
+
+        <div class="auth-form-panel">
+            <div class="auth-form-heading">
+                <div><h2>Вход в аккаунт</h2><p>Введите данные своей учётной записи</p></div>
+            </div>
+
+            <form asp-action="Login" method="post" class="auth-form">
+                <input asp-for="ReturnUrl" type="hidden" />
+                <div asp-validation-summary="ModelOnly" class="auth-validation"></div>
+
+                <div class="auth-field">
+                    <label asp-for="UserNameOrEmail" class="form-label">Имя пользователя или email</label>
+                    <div class="auth-input-wrap"><i class="bi bi-person"></i><input asp-for="UserNameOrEmail" class="form-control" autocomplete="username" placeholder="example@mail.ru" autofocus /></div>
+                    <span asp-validation-for="UserNameOrEmail" class="field-validation"></span>
+                </div>
+
+                <div class="auth-field">
+                    <label asp-for="Password" class="form-label">Пароль</label>
+                    <div class="auth-input-wrap"><i class="bi bi-lock"></i><input asp-for="Password" type="password" class="form-control" autocomplete="current-password" placeholder="Введите пароль" /></div>
+                    <span asp-validation-for="Password" class="field-validation"></span>
+                </div>
+
+                <label class="auth-remember"><input asp-for="RememberMe" class="form-check-input" /><span>Запомнить меня</span></label>
+                <button class="btn auth-submit" type="submit">Войти <i class="bi bi-arrow-right"></i></button>
+            </form>
+
+            <div class="auth-switch"><a asp-action="Register">Создать аккаунт</a></div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

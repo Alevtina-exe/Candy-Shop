@@ -10,10 +10,11 @@
         .FirstOrDefault(c => c.Type.Equals("avatar", StringComparison.OrdinalIgnoreCase))?.Value
         ?? Url.Content("~/images/default-profile-picture.png");
 
-    @await Component.InvokeAsync("Cart")
+    if (!User.IsInRole("POWER-USER"))
+        @await Component.InvokeAsync("Cart")
 
-    <div class="dropdown ms-4 nav-color">
-        <button class="btn btn-secondary dropdown-toggle"
+    <div class="dropdown ms-lg-3 mt-2 mt-lg-0">
+        <button class="btn user-menu dropdown-toggle"
                 type="button" id="dropdownMenuButton"
                 data-bs-toggle="dropdown"
                 aria-expanded="false">
@@ -30,7 +31,7 @@
             <li><hr class="dropdown-divider"></li>
             <li>
                 <form id="logoutForm" method="post" asp-controller="Account" asp-action="Logout" class="form-inline">
-                    <button type="submit" class="dropdown-item text-light">Logout</button>
+                    <button type="submit" class="dropdown-item">Выйти</button>
                 </form>
             </li>
         </ul>
@@ -39,7 +40,6 @@
 else
 {
     <div class="navbar-nav ms-auto">
-        <a class="nav-item nav-link" asp-controller="Account" asp-action="Login">Войти</a>
-        <a class="nav-item nav-link" asp-controller="Account" asp-action="Register">Зарегистрироваться</a>
+        <a class="btn btn-login" asp-controller="Account" asp-action="Login">Войти</a>
     </div>
 }

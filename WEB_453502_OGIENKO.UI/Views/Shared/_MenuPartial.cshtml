@@ -3,27 +3,46 @@
     var currentArea = ViewContext.RouteData.Values["area"]?.ToString()?.ToLower() ?? string.Empty;
 }
 
-<a class="navbar-brand" href="#">
-    <span class="badge bg-secondary">45350084</span>
+<a class="navbar-brand shop-brand" asp-action="Index" asp-controller="GummiCandy">
+    <span class="brand-mark"><i class="bi bi-stars"></i></span>
+    <span>Магазин мармелада</span>
 </a>
 
-<div class="navbar-nav">
-    <a class="nav-item nav-link @(currentController == "home" && string.IsNullOrEmpty(currentArea) ? "active" : "")"
-       asp-action="Index"
-       asp-controller="Home">
-        Лб 1
-    </a>
+<div class="navbar-nav shop-nav">
     <a class="nav-item nav-link @(currentController == "gummicandy" ? "active" : "")"
        asp-action="Index"
        asp-controller="GummiCandy">
         Каталог
     </a>
+    @if (User.Identity?.IsAuthenticated == true && !User.IsInRole("POWER-USER"))
+    {
+        <a class="nav-item nav-link @(currentController == "order" ? "active" : "")"
+           asp-action="Index"
+           asp-controller="Order">
+            Мои заказы
+        </a>
+    }
     @if (User.IsInRole("POWER-USER"))
     {
         <a class="nav-item nav-link @(currentArea == "admin" ? "active" : "")"
            asp-area="Admin"
            asp-page="/GummiCandyPages/Index">
-            Администрирование
+            Управление товарами
+        </a>
+        <a class="nav-item nav-link @(currentArea == "admin" ? "active" : "")"
+           asp-area="Admin"
+           asp-page="/AuditPages/Index">
+            Журнал действий
+        </a>
+        <a class="nav-item nav-link @(currentArea == "admin" ? "active" : "")"
+           asp-area="Admin"
+           asp-page="/UserPages/Index">
+            Пользователи
+        </a>
+        <a class="nav-item nav-link @(currentArea == "admin" ? "active" : "")"
+           asp-area="Admin"
+           asp-page="/OrderPages/Index">
+            Заказы
         </a>
     }
 </div>

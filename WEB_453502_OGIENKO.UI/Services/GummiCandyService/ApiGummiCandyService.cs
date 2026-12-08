@@ -1,4 +1,4 @@
-﻿using System.Text.Json;
+using System.Text.Json;
 using WEB_453502_OGIENKO.UI.Services.Authentication;
 
 namespace WEB_453502_OGIENKO.UI.Services.GummiCandyService
@@ -20,7 +20,7 @@ namespace WEB_453502_OGIENKO.UI.Services.GummiCandyService
             IHttpContextAccessor httpContextAccessor)
         {
             _httpClient = httpClient;
-            _pageSize = int.Parse(configuration.GetSection("ItemsPerPage").Value ?? "10");
+            _pageSize = int.Parse(configuration.GetSection("ItemsPerPage").Value ?? "12");
 
             _serializerOptions = new JsonSerializerOptions
             {
@@ -45,7 +45,7 @@ namespace WEB_453502_OGIENKO.UI.Services.GummiCandyService
 
             try
             {
-                await _tokenAccessor.SetAuthorizationHeaderAsync(_httpClient, isClient: false);
+                await _tokenAccessor.SetAuthorizationHeaderAsync(_httpClient);
                 return true;
             }
             catch (Exception e)
@@ -179,6 +179,9 @@ namespace WEB_453502_OGIENKO.UI.Services.GummiCandyService
             content.Add(new StringContent(
                 product.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)),
                 "Price");
+            content.Add(new StringContent(
+                product.WeightGrams.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                "WeightGrams");
             content.Add(new StringContent(product.CategoryId.ToString()), "CategoryId");
 
             var response = await _httpClient.PostAsync(baseUri, content);
@@ -219,6 +222,9 @@ namespace WEB_453502_OGIENKO.UI.Services.GummiCandyService
             content.Add(new StringContent(
                 product.Price.ToString(System.Globalization.CultureInfo.InvariantCulture)),
                 "Price");
+            content.Add(new StringContent(
+                product.WeightGrams.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+                "WeightGrams");
             content.Add(new StringContent(product.CategoryId.ToString()), "CategoryId");
 
             var response = await _httpClient.PutAsync(requestUrl, content);

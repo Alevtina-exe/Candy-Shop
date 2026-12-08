@@ -1,54 +1,59 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.Build.Framework;
-using WEB_453502_OGIENKO.UI.Extensions;
 
 namespace WEB_453502_OGIENKO.UI.Controllers
 {
+    [Microsoft.AspNetCore.Authorization.Authorize]
     public class CartController : Controller
     {
-        private readonly IGummiCandyService _candyService;
-        private readonly Cart _cart;
+        private readonly ICartService _cartService;
 
-        public CartController(
-            IGummiCandyService candyService, Cart cart)
+        public CartController(ICartService cartService)
         {
-            _candyService = candyService;
-            _cart = cart;
+            _cartService = cartService;
         }
-        public IActionResult Index()
+        public async Task<IActionResult> Index()
         {
-            return View(_cart);
+            return View(await _cartService.GetMineAsync());
         }
 
         [Authorize]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [Route("[controller]/add/{id:int}")]
-        public async Task<ActionResult> Add(int id, string returnUrl)
+        public async Task<ActionResult> Add(int id, string? returnUrl)
         {
             returnUrl ??= Url.Action("Index", "GummiCandy") ?? "/";
-            var data = await _candyService.GetProductByIdAsync(id);
-            if (data.Successfull && data.Data != null)
-            {
-                _cart.AddToCart(data.Data);
-            }
+            await _cartService.AddAsync(id);
 
             return Redirect(returnUrl);
         }
         [Authorize]
         [HttpPost]
+        [ValidateAntiForgeryToken]
         [Route("[controller]/remove/{id:int}")]
         public async Task<ActionResult> Remove(int id)
         {
-            _cart.RemoveItems(id);
+            await _cartService.RemoveAsync(id);
             return RedirectToAction("Index");
         }
+
         [Authorize]
         [HttpPost]
-        [Route("[controller]/clear-all")]
-        public IActionResult Clear()
+        [ValidateAntiForgeryToken]
+        public async Task<IActionResult> SetQuantity(int productId, int quantity)
         {
-            _cart.ClearAll();
+            await _cartService.SetQuantityAsync(productId, quantity);
+            return RedirectToAction("Index");
+        }
+
+        [Authorize]
+        [HttpPost]
+        [ValidateAntiForgeryToken]
+        [Route("[controller]/clear-all")]
+        public async Task<IActionResult> Clear()
+        {
+            await _cartService.ClearAsync();
             return RedirectToAction("Index");
         }
     }

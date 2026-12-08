@@ -3,12 +3,11 @@ using WEB_453502_OGIENKO.UI.Extensions;
 
 namespace WEB_453502_OGIENKO.UI.ViewComponents
 {
-    public class CartViewComponent(Cart cart) : ViewComponent
+    public class CartViewComponent(ICartService cartService) : ViewComponent
     {
-        private readonly Cart _cart = cart;
-        public IViewComponentResult Invoke()
+        public async Task<IViewComponentResult> InvokeAsync()
         {
-            return View(_cart);
+            return View(await cartService.GetMineAsync());
         }
     }
 }

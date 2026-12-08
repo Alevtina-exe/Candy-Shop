@@ -1,8 +1,11 @@
-﻿using FluentValidation;
+using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.Extensions.Caching.Hybrid;
 using WEB_453502_OGIENKO.API.Abstractions;
-using WEB_453502_OGIENKO.API.Use_Cases;
+using Npgsql;
+using WEB_453502_OGIENKO.Infrastructure.Services;
+using WEB_453502_OGIENKO.Infrastructure.Use_Cases;
 using WEB_453502_OGIENKO.Domain.Entities;
 using WEB_453502_OGIENKO.Domain.Models;
 
@@ -10,7 +13,7 @@ namespace WEB_453502_OGIENKO.API.Features;
 
 public static class AddNewGummiCandy
 {
-    public sealed record RequestDTO(string Name, string Description, double Price, int CategoryId);
+    public sealed record RequestDTO(string Name, string Description, decimal Price, decimal WeightGrams, int CategoryId);
 
     public class RequestValidator : AbstractValidator<RequestDTO>
     {
@@ -19,6 +22,7 @@ public static class AddNewGummiCandy
             RuleFor(r => r.Name).NotEmpty().MaximumLength(100);
             RuleFor(r => r.Description).NotEmpty();
             RuleFor(r => r.Price).GreaterThan(0);
+            RuleFor(r => r.WeightGrams).GreaterThan(0);
             RuleFor(r => r.CategoryId).GreaterThan(0);
         }
     }
@@ -37,9 +41,14 @@ public static class AddNewGummiCandy
 
     public static async Task<IResult> Handler(
         [FromForm] RequestDTO request,
+        HttpContext httpContext,
         IFormFile? file,
         [FromServices] IMediator mediator,
-        [FromServices] IValidator<RequestDTO> validator)
+        [FromServices] NpgsqlDataSource dataSource,
+        [FromServices] CurrentAppUserAccessor userAccessor,
+        [FromServices] IValidator<RequestDTO> validator,
+        [FromServices] HybridCache cache,
+        CancellationToken cancellationToken)
     {
         var validationResult = await validator.ValidateAsync(request);
         if (!validationResult.IsValid)
@@ -54,10 +63,15 @@ public static class AddNewGummiCandy
         }
 
         var result = await mediator.Send(new AddProduct(
-            request.Name, request.Description, request.Price, request.CategoryId, imagePath));
+            request.Name, request.Description, request.Price, request.WeightGrams, request.CategoryId, imagePath), cancellationToken);
 
         if (!result.Successfull)
             return TypedResults.BadRequest(result);
+
+        var user = await userAccessor.GetOrCreateAsync();
+        await using (var connection = await dataSource.OpenConnectionAsync(cancellationToken))
+            await AuditSql.InsertAsync(connection, null, httpContext, user, "PRODUCT_CREATED", "product", result.Data!.Id.ToString(), new { request.Name, request.Price, request.WeightGrams, request.CategoryId }, cancellationToken);
+        await cache.RemoveByTagAsync("catalog", cancellationToken);
 
         return TypedResults.Created($"/api/gummicandy/{result.Data!.Id}", result);
     }

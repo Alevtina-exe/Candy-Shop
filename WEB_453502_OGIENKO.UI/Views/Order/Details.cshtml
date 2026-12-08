@@ -1,0 +1,25 @@
+@model WEB_453502_OGIENKO.Domain.Models.OrderSummary
+@using WEB_453502_OGIENKO.UI.Models
+
+@{
+    ViewData["Title"] = $"Заказ #{Model.Id}";
+}
+
+<div class="container mt-4">
+    <h1>Заказ #@Model.Id</h1>
+    <p><strong>Статус:</strong> @OrderStatusNames.Russian(Model.Status)</p>
+    <p><strong>Дата:</strong> @Model.CreatedAt.ToLocalTime().ToString("g")</p>
+    <p><strong>Адрес доставки:</strong> @Model.DeliveryAddress</p>
+    <p><strong>Телефон:</strong> @Model.ContactPhone</p>
+    <table class="table">
+        <thead><tr><th>Товар</th><th>Цена</th><th>Количество</th><th>Сумма</th></tr></thead>
+        <tbody>
+        @foreach (var item in Model.Items)
+        {
+            <tr><td>@item.ProductName</td><td>@item.UnitPrice.ToString("F2") руб.</td><td>@item.Quantity</td><td>@item.LineTotal.ToString("F2") руб.</td></tr>
+        }
+        </tbody>
+        <tfoot><tr><th colspan="3" class="text-end">Итого</th><th>@Model.TotalAmount.ToString("F2") руб.</th></tr></tfoot>
+    </table>
+    <a asp-action="Index" class="btn btn-outline-primary">Мои заказы</a>
+</div>

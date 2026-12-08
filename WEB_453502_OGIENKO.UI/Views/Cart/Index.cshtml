@@ -1,4 +1,4 @@
-﻿@model WEB_453502_OGIENKO.Domain.Entities.Cart
+@model WEB_453502_OGIENKO.Domain.Models.CartSummary
 @using Microsoft.Extensions.Configuration
 @inject IConfiguration Configuration
 
@@ -11,7 +11,7 @@
 <div class="container mt-4">
     <h2 class="mb-4">Ваша корзина:</h2>
 
-    @if (Model == null || Model.CartItems.Count == 0)
+    @if (Model == null || Model.Items.Count == 0)
     {
         <div class="alert alert-info">
             Ваша корзина пуста. <a asp-controller="GummiCandy" asp-action="Index">Перейти в каталог</a>
@@ -22,35 +22,36 @@
         <div class="table-responsive">
             <table class="table table-hover align-middle">
                 <tbody>
-                    @foreach (var item in Model.CartItems.Values)
+                    @foreach (var item in Model.Items)
                     {
+                        var imageUrl = string.IsNullOrWhiteSpace(item.Image)
+                            ? $"{serverBaseUrl}/Images/noimage.jpg"
+                            : (item.Image.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+                                ? item.Image
+                                : $"{serverBaseUrl}/{item.Image.TrimStart('/')}");
                         <tr>
                             <td style="width: 150px;">
-                                <img src="@($"{serverBaseUrl}/{item.Item.Image?.TrimStart('/')}")"
-                                     alt="@item.Item.Name"
-                                     class="rounded"
+                                <img src="@imageUrl" alt="@item.Name" class="rounded"
                                      style="width: 100px; height: 100px; object-fit: cover;"
                                      onerror="this.src='/images/noimage.jpg'" />
                             </td>
-
                             <td>
-                                <h5 class="mb-1">@item.Item.Name</h5>
+                                <h5 class="mb-1">@item.Name</h5>
+                                <div class="text-muted">@item.Description</div>
                             </td>
-
-                            <td class="text-muted">
-                                @item.Item.Description
+                            <td class="text-center" style="width: 150px;">
+                                <form method="post" asp-controller="Cart" asp-action="SetQuantity" class="d-flex gap-1 align-items-center">
+                                    <input type="hidden" name="productId" value="@item.ProductId" />
+                                    <input type="number" name="quantity" value="@item.Quantity" min="1" max="100" class="form-control form-control-sm" />
+                                    <button type="submit" class="btn btn-sm btn-outline-primary" title="Обновить количество">Ок</button>
+                                </form>
                             </td>
-
-                            <td class="text-center" style="width: 100px;">
-                                <span class="fs-5">@item.Amount</span>
-                            </td>
-
                             <td class="text-end" style="width: 150px;">
-                                <span class="fw-bold">@item.Item.Price.ToString("F2") руб.</span>
+                                <span class="fw-bold">@item.UnitPrice.ToString("F2") руб.</span>
+                                <div class="text-muted">Сумма: @item.LineTotal.ToString("F2") руб.</div>
                             </td>
-
                             <td class="text-end" style="width: 100px;">
-                                <form method="post" asp-controller="Cart" asp-action="Remove" asp-route-id="@item.Item.Id">
+                                <form method="post" asp-controller="Cart" asp-action="Remove" asp-route-id="@item.ProductId">
                                     <button type="submit" class="btn btn-danger" title="Удалить из корзины">
                                         <i class="bi bi-trash"></i>
                                     </button>
@@ -76,6 +77,10 @@
             <form method="post" asp-controller="Cart" asp-action="Clear" class="d-inline">
                 <button type="submit" class="btn btn-outline-danger">Очистить корзину</button>
             </form>
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+                <a asp-controller="Order" asp-action="Checkout" class="btn btn-success">Оформить заказ</a>
+            }
             <a asp-controller="GummiCandy" asp-action="Index" class="btn btn-outline-primary">Продолжить покупки</a>
         </div>
     }

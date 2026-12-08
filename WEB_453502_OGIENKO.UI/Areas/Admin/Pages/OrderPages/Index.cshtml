@@ -1,0 +1,65 @@
+@page
+@model WEB_453502_OGIENKO.UI.Areas.Admin.Pages.OrderPages.IndexModel
+
+@{
+    ViewData["Title"] = "Заказы";
+    var statusNames = new Dictionary<string, string>
+    {
+        ["PLACED"] = "Оформлен",
+        ["CONFIRMED"] = "Подтверждён",
+        ["IN_DELIVERY"] = "В доставке",
+        ["COMPLETED"] = "Выполнен",
+        ["CANCELLED"] = "Отменён"
+    };
+}
+
+<h1>Заказы</h1>
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info">@Model.Message</div>
+}
+
+@if (Model.Orders.Count == 0)
+{
+    <div class="alert alert-secondary">Заказов пока нет.</div>
+}
+else
+{
+    <div class="accordion" id="ordersAccordion">
+    @foreach (var order in Model.Orders)
+    {
+        <div class="accordion-item">
+            <h2 class="accordion-header" id="heading-@order.Id">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#order-@order.Id">
+                    Заказ #@order.Id · @order.CreatedAt.ToLocalTime().ToString("g") · @statusNames.GetValueOrDefault(order.Status, order.Status) · @order.TotalAmount.ToString("F2") руб.
+                </button>
+            </h2>
+            <div id="order-@order.Id" class="accordion-collapse collapse" data-bs-parent="#ordersAccordion">
+                <div class="accordion-body">
+                    <p><strong>Адрес:</strong> @order.DeliveryAddress</p>
+                    <p><strong>Телефон:</strong> @order.ContactPhone</p>
+                    <ul>
+                    @foreach (var item in order.Items)
+                    {
+                        <li>@item.ProductName — @item.Quantity × @item.UnitPrice.ToString("F2") = @item.LineTotal.ToString("F2") руб.</li>
+                    }
+                    </ul>
+                    <form method="post" asp-page-handler="Status" class="row g-2 align-items-center">
+                        <input type="hidden" name="id" value="@order.Id" />
+                        <div class="col-auto">
+                            <select name="status" class="form-select">
+                            @foreach (var status in statusNames)
+                            {
+                                <option value="@status.Key" selected="@(order.Status == status.Key)">@status.Value</option>
+                            }
+                            </select>
+                        </div>
+                        <div class="col"><input name="comment" class="form-control" placeholder="Комментарий к смене статуса" /></div>
+                        <div class="col-auto"><button type="submit" class="btn btn-primary">Сохранить статус</button></div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    }
+    </div>
+}

@@ -1,8 +1,11 @@
 @page
 @model WEB_453502_OGIENKO.UI.Areas.Admin.Pages.GummiCandyPages.DetailsModel
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 
 @{
     ViewData["Title"] = "Details";
+    var apiUri = Configuration["UriData:ApiUri"] ?? "https://localhost:7002/api/";
+    var baseUrl = apiUri.Replace("api/", "").TrimEnd('/');
 }
 
 <h1>Детали</h1>
@@ -10,35 +13,55 @@
 <div>
     <hr />
     <dl class="row">
-        <dt class = "col-sm-2">
+        <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.GummiCandy.Name)
         </dt>
-        <dd class = "col-sm-10">
+        <dd class="col-sm-10">
             @Html.DisplayFor(model => model.GummiCandy.Name)
         </dd>
-        <dt class = "col-sm-2">
+        <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.GummiCandy.Description)
         </dt>
-        <dd class = "col-sm-10">
+        <dd class="col-sm-10">
             @Html.DisplayFor(model => model.GummiCandy.Description)
         </dd>
-        <dt class = "col-sm-2">
+        <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.GummiCandy.Price)
         </dt>
-        <dd class = "col-sm-10">
+        <dd class="col-sm-10">
             @Html.DisplayFor(model => model.GummiCandy.Price)
         </dd>
-        <dt class = "col-sm-2">
-            @Html.DisplayNameFor(model => model.GummiCandy.CategoryId)
+        <dt class="col-sm-2">
+            Категория
         </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GummiCandy.CategoryId)
+        <dd class="col-sm-10">
+            @Model.CategoryName
         </dd>
-        <dt class = "col-sm-2">
+        <dt class="col-sm-2">
             @Html.DisplayNameFor(model => model.GummiCandy.Image)
         </dt>
-        <dd class = "col-sm-10">
-            @Html.DisplayFor(model => model.GummiCandy.Image)
+        <dd class="col-sm-10">
+            @if (!string.IsNullOrEmpty(Model.GummiCandy.Image))
+            {
+                <div class="mb-2">
+                    @Html.DisplayFor(model => model.GummiCandy.Image)
+                </div>
+                <div>
+                    @{
+                        var imageUrl = string.IsNullOrEmpty(Model.GummiCandy.Image)
+                            ? $"{baseUrl}/Images/noimage.jpg"
+                                : $"{baseUrl}/{Model.GummiCandy.Image.TrimStart('/')}";
+                    }
+                    <img src="@imageUrl"
+                         alt="@imageUrl"
+                         class="img-thumbnail"
+                         style="max-height: 250px; max-width: 100%;" />
+                </div>
+            }
+            else
+            {
+                <span class="text-muted">Изображение отсутствует</span>
+            }
         </dd>
     </dl>
 </div>

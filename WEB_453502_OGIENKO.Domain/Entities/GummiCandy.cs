@@ -15,9 +15,17 @@ public class GummiCandy
     [DisplayName("Описание")]
     public string Description { get; set; } = string.Empty;
 
-    [DisplayName("Цена")]
-    public double Price { get; set; }
+    [DisplayName("Цена, руб")]
+    public decimal Price { get; set; }
+
+    [DisplayName("Масса упаковки, г")]
+    public decimal WeightGrams { get; set; } = 100m;
 
     [DisplayName("Категория")]
     public int CategoryId { get; set; }
+    public bool IsActive { get; set; } = true;
+    public DateTimeOffset CreatedAt { get; set; } = DateTimeOffset.UtcNow;
+    public DateTimeOffset UpdatedAt { get; set; } = DateTimeOffset.UtcNow;
+
+    public GummiCategory? Category { get; set; }
 }

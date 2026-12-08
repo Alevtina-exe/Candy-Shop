@@ -1,0 +1,62 @@
+@page
+@model WEB_453502_OGIENKO.UI.Areas.Admin.Pages.UserPages.IndexModel
+@{
+    ViewData["Title"] = "Пользователи";
+}
+
+<header class="admin-page-heading">
+    <div><span class="admin-eyebrow">АДМИНИСТРИРОВАНИЕ</span><h1>Пользователи</h1><p>Учётные записи и роли приложения</p></div>
+    <span class="admin-count">@Model.Users.Count пользователей</span>
+</header>
+
+@if (!string.IsNullOrWhiteSpace(Model.Message))
+{
+    <div class="alert alert-info admin-message">@Model.Message</div>
+}
+
+<section class="admin-panel create-user-panel">
+    <div class="admin-panel-heading"><div class="admin-panel-icon"><i class="bi bi-person-plus"></i></div><div><h2>Новый пользователь</h2><p>Пароль сохранится в базе в виде криптографического хеша</p></div></div>
+    <form method="post" asp-page-handler="Create" class="row g-3 align-items-end">
+        <div class="col-12 col-md-6 col-xl-2"><label class="form-label" for="userName">Имя пользователя</label><input id="userName" name="userName" class="form-control" required /></div>
+        <div class="col-12 col-md-6 col-xl-3"><label class="form-label" for="email">Электронная почта</label><input id="email" name="email" type="email" class="form-control" required /></div>
+        <div class="col-12 col-md-6 col-xl-2"><label class="form-label" for="displayName">Отображаемое имя</label><input id="displayName" name="displayName" class="form-control" /></div>
+        <div class="col-12 col-md-6 col-xl-2"><label class="form-label" for="password">Пароль</label><input id="password" name="password" type="password" minlength="12" class="form-control" required /></div>
+        <div class="col-12 col-md-6 col-xl-1"><div class="form-check"><input id="isAdministrator" name="isAdministrator" value="true" type="checkbox" class="form-check-input" /><label for="isAdministrator" class="form-check-label">Админ</label><input name="isAdministrator" value="false" type="hidden" /></div></div>
+        <div class="col-12 col-xl-2"><button class="btn btn-primary w-100" type="submit"><i class="bi bi-plus-lg me-1"></i> Создать</button></div>
+    </form>
+</section>
+
+<section class="admin-panel user-list-panel">
+    <div class="admin-panel-heading"><div><h2>Список учётных записей</h2><p>Изменяйте данные, активность и роль пользователей</p></div></div>
+    @if (Model.Users.Count == 0)
+    {
+        <div class="empty-users"><i class="bi bi-people"></i><p>Пользователей пока нет</p></div>
+    }
+    else
+    {
+        <div class="user-card-list">
+            @foreach (var user in Model.Users)
+            {
+                <article class="user-card">
+                    <div class="user-card-identity"><div class="user-avatar">@((user.DisplayName ?? user.UserName).FirstOrDefault())</div><div><strong>@(string.IsNullOrWhiteSpace(user.DisplayName) ? user.UserName : user.DisplayName)</strong><span>@user.Email</span><div class="user-badges"><span class="badge @(user.IsActive ? "user-active" : "user-disabled")">@(user.IsActive ? "Активен" : "Отключён")</span><span class="badge user-role">@(user.IsAdministrator ? "Администратор" : "Пользователь")</span></div></div></div>
+                    <form method="post" asp-page-handler="Update" class="user-edit-form">
+                        <input type="hidden" name="id" value="@user.Id" />
+                        <div><label class="form-label">Логин</label><input name="userName" value="@user.UserName" class="form-control form-control-sm" required /></div>
+                        <div><label class="form-label">Email</label><input name="email" value="@user.Email" type="email" class="form-control form-control-sm" required /></div>
+                        <div><label class="form-label">Имя</label><input name="displayName" value="@user.DisplayName" class="form-control form-control-sm" /></div>
+                        <div><label class="form-label">Новый пароль</label><input name="newPassword" type="password" minlength="12" class="form-control form-control-sm" placeholder="Оставьте пустым без изменений" /></div>
+                        <div class="user-enabled-control"><input name="enabled" value="true" type="checkbox" class="form-check-input" checked="@user.IsActive" id="enabled-@user.Id" /><input name="enabled" value="false" type="hidden" /><label for="enabled-@user.Id">Активен</label></div>
+                        <div class="user-enabled-control"><input name="isAdministrator" value="true" type="checkbox" class="form-check-input" checked="@user.IsAdministrator" id="admin-@user.Id" /><input name="isAdministrator" value="false" type="hidden" /><label for="admin-@user.Id">Администратор</label></div>
+                        <button class="btn btn-sm btn-outline-primary" type="submit">Сохранить</button>
+                    </form>
+                    <div class="user-card-actions">
+                        @if (user.IsActive)
+                        {
+                            <form method="post" asp-page-handler="Delete" onsubmit="return confirm('Деактивировать учётную запись?');"><input type="hidden" name="id" value="@user.Id" /><button class="btn btn-sm btn-outline-danger" type="submit"><i class="bi bi-person-x me-1"></i>Деактивировать</button></form>
+                        }
+                    </div>
+                </article>
+            }
+        </div>
+    }
+</section>

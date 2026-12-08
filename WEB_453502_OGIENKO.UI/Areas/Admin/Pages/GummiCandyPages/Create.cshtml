@@ -26,8 +26,14 @@
 
             <div class="mb-3">
                 <label asp-for="GummiCandy.Price" class="form-label"></label>
-                <input asp-for="GummiCandy.Price" class="form-control" />
+                <input asp-for="GummiCandy.Price" class="form-control" type="number" min="0.01" step="0.01" />
                 <span asp-validation-for="GummiCandy.Price" class="text-danger"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="GummiCandy.WeightGrams" class="form-label"></label>
+                <input asp-for="GummiCandy.WeightGrams" class="form-control" type="number" min="0.01" step="0.01" />
+                <span asp-validation-for="GummiCandy.WeightGrams" class="text-danger"></span>
             </div>
 
             <div class="mb-3">

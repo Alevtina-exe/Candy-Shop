@@ -27,7 +27,7 @@
         {
             get { return CartItems.Sum(item => item.Value.Amount); }
         }
-        public double TotalPrice
+        public decimal TotalPrice
         {
             get
             {

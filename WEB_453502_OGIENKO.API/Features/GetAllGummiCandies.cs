@@ -1,8 +1,8 @@
-﻿using MediatR;
+using MediatR;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Extensions.Caching.Hybrid;
 using WEB_453502_OGIENKO.API.Abstractions;
-using WEB_453502_OGIENKO.API.Use_Cases;
+using WEB_453502_OGIENKO.Infrastructure.Use_Cases;
 
 namespace WEB_453502_OGIENKO.API.Features
 {
@@ -15,7 +15,7 @@ namespace WEB_453502_OGIENKO.API.Features
                 app.MapGet("api/gummicandy/{category:regex(^[a-zA-Z\\-]+$)?}", Handler)
                    .WithName("GetGummiCandies")
                    .WithTags("GummiCandy")
-                   .RequireAuthorization();
+                   .AllowAnonymous();
             }
         }
 
@@ -24,13 +24,14 @@ namespace WEB_453502_OGIENKO.API.Features
             [FromServices] IMediator mediator,
             [FromServices] HybridCache cache,
             int pageNo = 1,
-            int pageSize = 3)
+            int pageSize = 12)
         {
             var cacheKey = $"gummicandy_{category}_{pageNo}_{pageSize}";
 
             var data = await cache.GetOrCreateAsync(
                 cacheKey,
                 async token => await mediator.Send(new GetListOfProducts(category, pageNo, pageSize), token),
+                tags: ["catalog"],
                 options: new HybridCacheEntryOptions
                 {
                     Expiration = TimeSpan.FromMinutes(1),

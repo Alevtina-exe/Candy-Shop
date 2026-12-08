@@ -9,13 +9,13 @@
     var currentCategoryName = ViewData["CurrentCategory"] as string ?? "Все";
 }
 
-<div class="row mb-4 align-items-center">
-    <div class="col-md-6">
-        <h2>Каталог мармелада</h2>
+<div class="catalog-toolbar mb-4">
+    <div>
+        <h1>Каталог мармелада</h1>
     </div>
-    <div class="col-md-6 text-md-end">
+    <div class="category-filter">
         <div class="dropdown">
-            <button class="btn btn-secondary dropdown-toggle" type="button"
+            <button class="btn btn-filter dropdown-toggle" type="button"
                     id="dropdownCategory" data-bs-toggle="dropdown" aria-expanded="false">
                 @currentCategoryName
             </button>

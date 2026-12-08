@@ -1,0 +1,40 @@
+@page
+@model WEB_453502_OGIENKO.UI.Areas.Admin.Pages.AuditPages.IndexModel
+
+@{
+    ViewData["Title"] = "Журнал действий";
+}
+
+<h1>Журнал действий</h1>
+
+<div class="table-responsive">
+    <table class="table table-sm table-striped align-middle">
+        <thead>
+            <tr>
+                <th>Время</th><th>Пользователь</th><th>Действие</th><th>Объект</th><th>ID</th><th>Результат</th><th>IP</th><th>Детали</th>
+            </tr>
+        </thead>
+        <tbody>
+        @if (Model.Entries.Count == 0)
+        {
+            <tr><td colspan="8" class="text-center text-muted py-4">Записей пока нет. Действия будут появляться здесь после их выполнения.</td></tr>
+        }
+        else
+        {
+            @foreach (var entry in Model.Entries)
+            {
+                <tr>
+                    <td>@entry.OccurredAt.ToLocalTime().ToString("g")</td>
+                    <td>@(entry.UserName ?? "Система/анонимно")</td>
+                    <td>@entry.Action</td>
+                    <td>@entry.EntityType</td>
+                    <td>@entry.EntityId</td>
+                    <td>@(entry.Success ? "Успешно" : "Ошибка")</td>
+                    <td>@entry.IpAddress</td>
+                    <td><code>@entry.Details</code></td>
+                </tr>
+            }
+        }
+        </tbody>
+    </table>
+</div>

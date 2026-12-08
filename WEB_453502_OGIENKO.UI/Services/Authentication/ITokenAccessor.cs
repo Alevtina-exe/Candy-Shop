@@ -2,6 +2,6 @@
 {
     public interface ITokenAccessor
     {
-        Task SetAuthorizationHeaderAsync(HttpClient httpClient, bool isClient);
+        Task SetAuthorizationHeaderAsync(HttpClient httpClient);
     }
 }

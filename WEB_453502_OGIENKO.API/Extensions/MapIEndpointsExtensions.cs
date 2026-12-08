@@ -1,4 +1,4 @@
-﻿using WEB_453502_OGIENKO.API.Abstractions;
+using WEB_453502_OGIENKO.API.Abstractions;
 
 namespace WEB_453502_OGIENKO.API.Extensions
 {

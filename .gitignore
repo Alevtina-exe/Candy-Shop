@@ -104,3 +104,6 @@ Thumbs.db
 
 /WEB_453502_OGIENKO.Blazor.SSR/
 /WEB_453502_OGIENKO.BlazorWasm/
+/docs/ISSUES.md
+/order-lifecycle.uml
+/verification.md
